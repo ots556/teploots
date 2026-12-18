@@ -9,8 +9,50 @@
     --blue: #0b3b7a;
     --orange: #e67e22;
     --red: #c92b2b;
+    --light-blue: #3a7fb8; /* посветлее голубой */
     --white: #ffffff;
-    --gray: #f0f2f5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, var(--blue) 0%, #0a2a5a 100%);
+    color: var(--white);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .card {
+    position: relative;
+    z-index: 2;
+    width: min(92vw, 760px);
+    padding: 48px 40px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    background: rgba(255,255,255,.06);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  }
+  .logo {
+    font-size: clamp(20px, 4vw, 26px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+  h1 {
+    font-size: clamp(36px, 9vw, 68px);
+    font-weight: 800;
+    letter lächel-orange: #e67e22;
+    --red: #c92b2b;
+    --light-blue: #3a7fb8; /* посветлее голубой */
+    --white: #ffffff;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
@@ -75,20 +117,87 @@
 
   canvas#snow { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
   @media (prefers-reducedmotion: reduce) { canvas#snow { display: none; } }
+
+  /* Верхние трубы — движутся справа налево */
+  .pipes-top {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .pipe {
+    position: absolute;
+    height: 6px;
+    border-radius: 3px;
+    opacity: 0.95;
+    animation: run-pipes-top 8s linear infinite;
+  }
+  .pipe-red   { background: #c92b2b; animation-delay: 0s; }
+  .pipe-blue  { background: var(--light-blue); animation-delay: 2.5s; }
+  .pipe-orange{ background: #e67e22; animation-delay: 5s; }
+
+  .pipe-red   { top: 10%; left: -40%; width: 140%; }
+  .pipe-blue  { top: 25%; left: -60%; width: 160%; }
+  .pipe-orange{ top: 40%; left: -80%; width: 180%; }
+
+  @keyframes run-pipes-top {
+    0%   { transform: translateX(100vw); }
+    100% { transform: translateX(-100vw); }
+  }
+
+  /* Нижние трубы — движутся слева направо (без оранжевой) */
+  .pipes-bottom {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .pipe-bottom {
+    position: absolute;
+    height: 6px;
+    border-radius: 3px;
+    opacity: 0.95;
+    animation: run-pipes-bottom 8s linear infinite;
+  }
+  .pipe-bottom-red   { background: #c92b2b; animation-delay: 1s; }
+  .pipe-bottom-blue  { background: var(--light-blue); animation-delay: 3.5s; }
+
+  .pipe-bottom-red   { bottom: 10%; left: -40%; width: 140%; }
+  .pipe-bottom-blue  { bottom: 25%; left: -60%; width: 160%; }
+
+  @keyframes run-pipes-bottom {
+    0%   { transform: translateX(-100vw); }
+    100% { transform: translateX(100vw); }
+  }
 </style>
 </head>
 <body>
-  <canvas id="snow"></canvas>
+<!-- Верхние трубы — движутся справа налево -->
+<div class="pipes-top">
+  <div class="pipe pipe-red"></div>
+  <div class="pipe pipe-blue"></div>
+  <div class="pipe pipe-orange"></div>
+</div>
 
-  <main class="card">
-    <div class="logo">Одинцовская теплосеть</div>
-    <h1>С Новым годом!</h1>
-    <p class="sub">
-      Пусть Новый  год принесёт тепло в дом,
-      верных людей рядом и поводы улыбаться каждый день.
-    </p>
-    <p class="wish">Здоровья, тепла и хороших новостей — в каждый дом.</p>
-  </main>
+<!-- Нижние трубы — движутся слева направо (без оранжевой) -->
+<div class="pipes-bottom">
+  <div class="pipe-bottom pipe-bottom-red"></div>
+  <div class="pipe-bottom pipe-bottom-blue"></div>
+</div>
+
+<canvas id="snow"></canvas>
+
+<main class="card">
+  <div class="logo">Одинцовская теплосеть</div>
+  <h1>С Новым годом!</h1>
+  <p class="sub">
+    Пусть Новый год принесёт радость в дом,
+    верных людей рядом и поводы улыбаться каждый день.
+  </p>
+  <p class="wish">Здоровья, тепла и хороших новостей — в каждый дом.</p>
+</main>
 
 <script>
   const canvas = document.getElementById('snow');
@@ -122,7 +231,7 @@
       if (f.y > canvas.height + 6 || f.x < -8 || f.x > canvas.width + 8) {
         Object.assign(f, newFlake());
         f.y = -6;
-      }
+    }
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,.85)';
